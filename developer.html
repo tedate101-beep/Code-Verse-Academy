@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>عن المطور | CodeVerse Academy</title>
+<meta name="description" content="م. وائل محمد عبد الجواد، مؤسس CodeVerse Academy.">
+<meta name="theme-color" content="#070b14">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CodeVerse">
+<meta name="format-detection" content="telephone=no">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="stylesheet" href="/assets/styles.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body data-page="developer">
+<header>
+<nav class="navbar">
+<a href="/index.html" class="logo">
+<img src="/logo.png" alt="Logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/1005/1005141.png'">
+<span>CodeVerse <span class="gold">Academy</span></span>
+</a>
+
+<button class="menu-toggle-btn" id="openSidebarBtn">
+ ☰ القائمة
+</button>
+</nav>
+<div class="page-nav"><div class="container">
+            <a href="/index.html">🏠 الرئيسية</a>
+            <a href="/courses.html">📚 مسارات الفول ستاك</a>
+            <a href="/exams.html">📝 امتحانات المسارات</a>
+            <a href="/certificates.html">🎖️ شهاداتي</a>
+            <a href="/projects.html">🚀 تسليم المشاريع</a>
+            <a href="/community.html">💬 المجتمع والجروبات</a>
+            <a href="/verify.html">🔎 التحقق من شهادة</a>
+            <a href="/developer.html" class="active">👑 عن المطور</a>
+</div></div>
+</header>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<aside class="sidebar" id="sidebar">
+    <div>
+        <div class="sidebar-header">
+            <span class="gold" style="font-weight:bold; font-size: 18px;">تصفح المنصة</span>
+            <button class="close-sidebar-btn" id="closeSidebarBtn">✕</button>
+        </div>
+        <nav class="sidebar-links">
+            <a href="/index.html" class="sidebar-link">🏠 الرئيسية</a>
+            <a href="/courses.html" class="sidebar-link">📚 مسارات الفول ستاك</a>
+            <a href="/exams.html" class="sidebar-link">📝 امتحانات المسارات</a>
+            <a href="/certificates.html" class="sidebar-link">🎖️ شهاداتي</a>
+            <a href="/projects.html" class="sidebar-link">🚀 تسليم المشاريع</a>
+            <a href="/community.html" class="sidebar-link">💬 المجتمع والجروبات</a>
+            <a href="/verify.html" class="sidebar-link">🔎 التحقق من شهادة</a>
+            <a href="/developer.html" class="sidebar-link active">👑 عن المطور</a>
+        </nav>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+        <button id="loginButton" class="btn">تسجيل الدخول</button>
+        <button id="installAppBtn" class="btn" style="display:none;">📲 تثبيت التطبيق</button>
+        <button id="enableNotifBtn" class="btn" style="display:none;">🔔 تشغيل الإشعارات</button>
+        <button id="adminModalBtn" class="btn btn-gold">⚙️ لوحة التحكم <span id="adminPendingBadge" style="display:none; background:red; color:#fff; border-radius:50%; padding:2px 6px; font-size:11px;">!</span></button>
+    </div>
+</aside>
+
+<main>
+<div id="announcementBanner" class="announcement-banner" role="status" aria-live="polite">
+  <button id="announcementCloseBtn" class="announcement-close" type="button" aria-label="إغلاق الرسالة" title="إغلاق">✕</button>
+  <div class="announcement-title">📢 إعلان من إدارة CodeVerse Academy</div>
+  <div id="announcementText" class="announcement-text"></div>
+  <div id="announcementMeta" class="announcement-meta"></div>
+</div>
+<section id="developer">
+<div class="container">
+<h2 class="section-title">👨‍💻 عن المطور ومؤسس الأكاديمية</h2>
+<div class="dev-card">
+    <h2 style="color: #d9ad55; margin-bottom: 5px;">م. وائل محمد عبد الجواد</h2>
+    <p style="color: #aab4c4; font-size: 14px;">Full-Stack Web Developer | Graphic & UI/UX Designer | Electrical Power Engineering Student</p>
+    
+    <div style="margin: 20px 0;">
+        <h3 style="color: #fff; margin-bottom: 10px; font-size: 16px;">📞 للتواصل المباشر والاستفسارات:</h3>
+        <div class="dev-contacts social-icon-contacts">
+            <a href="https://wa.me/201069343051" target="_blank" rel="noopener noreferrer" class="dev-btn social-btn whatsapp-btn" aria-label="واتساب 1" title="التواصل عبر واتساب">
+                <span class="social-icon whatsapp-icon" aria-hidden="true"><img src="https://cdn.simpleicons.org/whatsapp/FFFFFF" alt="" loading="lazy" decoding="async"></span><span>واتساب 1</span>
+            </a>
+            <a href="https://wa.me/201515855823" target="_blank" rel="noopener noreferrer" class="dev-btn social-btn whatsapp-btn" aria-label="واتساب 2" title="التواصل عبر واتساب">
+                <span class="social-icon whatsapp-icon" aria-hidden="true"><img src="https://cdn.simpleicons.org/whatsapp/FFFFFF" alt="" loading="lazy" decoding="async"></span><span>واتساب 2</span>
+            </a>
+            <a href="https://t.me/201069343051" target="_blank" rel="noopener noreferrer" class="dev-btn social-btn telegram-btn" aria-label="تليجرام" title="التواصل عبر تليجرام">
+                <span class="social-icon telegram-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.8 3.3 18.6 20c-.2 1.2-.9 1.5-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6 13.6 1 12c-1.1-.3-1.1-1 .2-1.5L20.7 3c.9-.3 1.6.2 1.1.3Z"/></svg></span><span>تليجرام</span>
+            </a>
+        </div>
+    </div>
+
+    <div style="margin-top: 25px;">
+        <h3 style="color: #fff; margin-bottom: 15px; font-size: 16px;">🌟 أحدث المنصات والمشاريع الرسمية:</h3>
+        <div class="grid">
+            <div class="card quran-project-card">
+                <div class="quran-icon" aria-hidden="true"><span>☾</span><b>۞</b></div>
+                <h3>تطبيق المصحف المعلم</h3>
+                <p>تطبيق شامل للمصحف التعليمي والاستماع للتلاوات.</p>
+                <a href="https://www.appcreator24.com/app4150892-82xg97" target="_blank" class="btn btn-gold" style="margin-top: 10px; text-align: center;">تحميل التطبيق 📲</a>
+            </div>
+
+            <div class="card">
+                <h3>WM Engineering Group 🏢</h3>
+                <p>موقع شركة WM للهندسة والخدمات التقنية والتطوير.</p>
+                <a href="https://tedate101-beep.github.io/WM-Engineering-Groub/" target="_blank" class="btn btn-gold" style="margin-top: 10px; text-align: center;">زيارة الموقع 🔗</a>
+            </div>
+
+            <div class="card">
+                <h3>بوابة الأذكار والأحاديث 🕌</h3>
+                <p>منصة شاملة للأذكار اليومية والأحاديث النبوية الشريفة.</p>
+                <a href="https://tedate101-beep.github.io/Islamic_Full_Azkar_And_Hadith/" target="_blank" class="btn btn-gold" style="margin-top: 10px; text-align: center;">زيارة البوابة 🔗</a>
+            </div>
+
+            <div class="card">
+                <h3>مجتمعات الأكاديمية 🌐</h3>
+                <p>تابع جديد الشروحات والتصاميم عبر صفحاتنا الرسمية:</p>
+                <div style="display: flex; gap: 8px; flex-direction: column; margin-top: 10px;">
+                    <a href="https://www.facebook.com/share/1QYkdAVgMx/" target="_blank" rel="noopener noreferrer" class="btn social-community-btn" style="text-align: center;"><span class="social-icon facebook-icon"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3c-3.3 0-5 1.9-5 5v3H6v4h3v8h4v-8h3.2l.8-4H13V9c0-.7.3-1 1-1Z"/></svg></span><span>فيسبوك</span></a>
+                    <a href="https://tiktok.com/@wm.engineering.gr" target="_blank" rel="noopener noreferrer" class="btn social-community-btn tiktok-community-btn" style="text-align: center;"><span class="social-icon tiktok-icon"><svg viewBox="0 0 24 24"><path d="M16.5 3c.4 1.8 1.5 3.1 3.5 3.6v3.1c-1.3 0-2.5-.4-3.5-1.1v7.1a5.3 5.3 0 1 1-5.3-5.3c.4 0 .8 0 1.2.1v3.2a2.2 2.2 0 1 0 1.9 2.2V3h2.2Z"/></svg></span><span>تيك توك</span></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</section>
+</main>
+
+<footer>
+  <div class="container">
+    <p>جميع الحقوق محفوظة © 2026 — <b>CodeVerse Academy</b></p>
+    <p style="font-size: 13px; color: #d9ad55; margin-top: 5px;">تم التطوير وإدارة الأكاديمية بواسطة م. وائل محمد عبد الجواد 💻</p>
+    <p style="font-size: 13px; margin-top: 6px;"><a href="/verify.html" style="color:#aab4c4;text-decoration:underline;">التحقق من شهادة</a></p>
+  </div>
+</footer>
+<script src="/assets/config.js"></script>
+<script src="/assets/modals.js"></script>
+<script src="/assets/chrome.js"></script>
+<script type="module" src="/assets/app.js"></script>
+</body>
+</html>
