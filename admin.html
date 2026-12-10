@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة التحكم | CodeVerse Academy</title>
+<meta name="description" content="لوحة تحكم إدارة CodeVerse Academy.">
+<meta name="theme-color" content="#070b14">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CodeVerse">
+<meta name="format-detection" content="telephone=no">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="stylesheet" href="/assets/styles.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body data-page="admin">
+<header>
+<nav class="navbar">
+<a href="/index.html" class="logo">
+<img src="/logo.png" alt="Logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/1005/1005141.png'">
+<span>CodeVerse <span class="gold">Academy</span></span>
+</a>
+
+<button class="menu-toggle-btn" id="openSidebarBtn">
+ ☰ القائمة
+</button>
+</nav>
+<div class="page-nav"><div class="container">
+            <a href="/index.html">🏠 الرئيسية</a>
+            <a href="/courses.html">📚 الكورسات</a>
+            <a href="/exams.html">📝 الامتحانات</a>
+            <a href="/certificates.html">🎖️ شهاداتي</a>
+            <a href="/projects.html">🚀 تسليم المشاريع</a>
+            <a href="/community.html">💬 المجتمع والجروبات</a>
+            <a href="/verify.html">🔎 التحقق من شهادة</a>
+            <a href="/developer.html">👑 عن المطور</a>
+</div></div>
+</header>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<aside class="sidebar" id="sidebar">
+    <div>
+        <div class="sidebar-header">
+            <span class="gold" style="font-weight:bold; font-size: 18px;">تصفح المنصة</span>
+            <button class="close-sidebar-btn" id="closeSidebarBtn">✕</button>
+        </div>
+        <nav class="sidebar-links">
+            <a href="/index.html" class="sidebar-link">🏠 الرئيسية</a>
+            <a href="/courses.html" class="sidebar-link">📚 الكورسات</a>
+            <a href="/exams.html" class="sidebar-link">📝 الامتحانات</a>
+            <a href="/certificates.html" class="sidebar-link">🎖️ شهاداتي</a>
+            <a href="/projects.html" class="sidebar-link">🚀 تسليم المشاريع</a>
+            <a href="/community.html" class="sidebar-link">💬 المجتمع والجروبات</a>
+            <a href="/verify.html" class="sidebar-link">🔎 التحقق من شهادة</a>
+            <a href="/developer.html" class="sidebar-link">👑 عن المطور</a>
+        </nav>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+        <button id="loginButton" class="btn">تسجيل الدخول</button>
+        <button id="installAppBtn" class="btn" style="display:none;">📲 تثبيت التطبيق</button>
+        <button id="enableNotifBtn" class="btn" style="display:none;">🔔 تشغيل الإشعارات</button>
+        <button id="adminModalBtn" class="btn btn-gold">⚙️ لوحة التحكم <span id="adminPendingBadge" style="display:none; background:red; color:#fff; border-radius:50%; padding:2px 6px; font-size:11px;">!</span></button>
+    </div>
+</aside>
+
+<main>
+<div id="announcementBanner" class="announcement-banner" role="status" aria-live="polite">
+  <button id="announcementCloseBtn" class="announcement-close" type="button" aria-label="إغلاق الرسالة" title="إغلاق">✕</button>
+  <div class="announcement-title">📢 إعلان من إدارة CodeVerse Academy</div>
+  <div id="announcementText" class="announcement-text"></div>
+  <div id="announcementMeta" class="announcement-meta"></div>
+</div>
+<section id="adminPanel" style="display:none;">
+<div class="container" style="padding:24px 0;">
+<div class="modal-box" style="max-width: 950px;">
+<h2>لوحة تحكم الأدمن 🛠️</h2>
+
+<!-- ⚙️ إعدادات المنصة (رقم الكاش والمجتمعات) -->
+<h3 style="margin: 15px 0 10px; color: #d9ad55;">⚙️ إعدادات رقم فودافون كاش وروابط المجتمعات</h3>
+<form id="adminSettingsForm" style="background: #080f1d; padding: 15px; border-radius: 12px; border: 1px solid #233044; margin-bottom: 20px;">
+    <label style="font-size: 13px; color: #d9ad55;">رقم فودافون كاش للطلبة:</label>
+    <input class="input" id="adminVodafoneInput" type="text" placeholder="مثال: 01069343051" required>
+    
+    <label style="font-size: 13px; color: #d9ad55;">رابط جروب التليجرام الرسمي:</label>
+    <input class="input" id="adminTelegramInput" type="url" placeholder="https://t.me/yourgroup" required>
+    
+    <label style="font-size: 13px; color: #d9ad55;">رابط مجتمع الواتساب الرسمي:</label>
+    <input class="input" id="adminWhatsappInput" type="url" placeholder="https://chat.whatsapp.com/yourgroup" required>
+    
+    <button class="btn btn-gold" type="submit" style="width: 100%;">حفظ وإصدار التعديلات للموقع 💾</button>
+</form>
+
+<!-- 📢 رسالة مثبتة في الصفحة الرئيسية -->
+<h3 style="margin: 15px 0 10px; color: #d9ad55;">📢 رسالة مثبتة في الصفحة الرئيسية</h3>
+<form id="adminAnnouncementForm" style="background:#080f1d;padding:15px;border-radius:12px;border:1px solid #233044;margin-bottom:20px;">
+    <textarea class="input" id="announcementInput" rows="4" placeholder="اكتب الرسالة التي تريد تثبيتها في الصفحة الرئيسية..."></textarea>
+    <label style="font-size:13px;color:#d9ad55;display:block;margin:8px 0 5px;">تظهر من:</label>
+    <input class="input" id="announcementStart" type="datetime-local">
+    <label style="font-size:13px;color:#d9ad55;display:block;margin:8px 0 5px;">تختفي بعد:</label>
+    <input class="input" id="announcementEnd" type="datetime-local" required>
+    <button class="btn btn-gold" type="submit" style="width:100%;">تثبيت الرسالة وحفظ المدة 📌</button>
+    <button class="btn btn-danger" id="clearAnnouncementBtn" type="button" style="width:100%;margin-top:8px;">إزالة الرسالة الحالية 🗑️</button>
+    <div id="announcementAdminMessage" class="message"></div>
+</form>
+
+<hr style="border-color: #2c3b54; margin: 20px 0;">
+
+<!-- 1. مراجعة إيصالات فودافون كاش وتفعيل الاشتراكات -->
+<h3 style="margin: 15px 0 10px; color: #d9ad55;">💳 طلبات الشراء وإيصالات فودافون كاش المعلقة</h3>
+<div style="max-height: 220px; overflow:auto;">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>اسم الطالب</th>
+                <th>الكورس</th>
+                <th>إيصال التحويل</th>
+                <th>الحالة</th>
+                <th>الإجراء والتفعيل</th>
+            </tr>
+        </thead>
+        <tbody id="adminPaymentsTableBody">
+            <tr><td colspan="5" style="text-align:center;">جاري تحميل طلبات الدفع...</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<hr style="border-color: #2c3b54; margin: 20px 0;">
+
+<!-- 2. تقييم مشاريع الطلاب والشهادات -->
+<h3 style="margin: 15px 0 10px; color: #d9ad55;">🎓 مراجعة مشاريع الطلاب وتقييمها</h3>
+<div style="max-height: 200px; overflow:auto;">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>اسم الطالب</th>
+                <th>المشروع</th>
+                <th>الرابط</th>
+                <th>التقييم الحالي</th>
+                <th>الإجراء</th>
+            </tr>
+        </thead>
+        <tbody id="adminProjectsTableBody">
+            <tr><td colspan="5" style="text-align:center;">جاري تحميل المشاريع...</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<hr style="border-color: #2c3b54; margin: 20px 0;">
+
+<!-- 3. إضافة وتعديل الكورسات -->
+<h3 style="margin: 15px 0 10px; color: #d9ad55;">📚 إدارة الكورسات والمحتوى</h3>
+<div style="max-height: 180px; overflow:auto;">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>لوجو</th>
+                <th>عنوان الكورس</th>
+                <th>اللغة / المسار</th>
+                <th>النوع / السعر</th>
+                <th>المحتوى / الحذف</th>
+            </tr>
+        </thead>
+        <tbody id="adminCoursesTableBody">
+            <tr><td colspan="5" style="text-align:center;">جاري تحميل الكورسات...</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<h3 style="margin: 20px 0 10px; color: #d9ad55;">➕ إضافة كورس جديد للمنصة</h3>
+<form id="addCourseForm">
+    <input class="input" id="courseTitle" type="text" placeholder="عنوان الكورس" required>
+    <input class="input" id="courseLang" type="text" placeholder="رمز / لغة الكورس (مثال: Python, React)" required>
+    <textarea class="input" id="courseDesc" placeholder="وصف الكورس" required></textarea>
+    <label style="font-size:13px;color:#d9ad55;display:block;margin:8px 0 5px;">🖼️ لوجو الكورس</label>
+    <input class="course-logo-input" id="courseLogo" type="file" accept="image/*">
+    <img id="courseLogoPreview" class="course-logo-preview" alt="معاينة لوجو الكورس">
+    <small style="display:block;color:#8f9bad;font-size:11px;margin:-5px 0 12px;">اختر أي صورة من الهاتف (PNG / JPG / JPEG / WEBP وغيرها). سيتم ضغطها تلقائيًا وحفظها بدون Firebase Storage.</small>
+    <select class="input" id="courseType">
+        <option value="free">مجاني 🎁</option>
+        <option value="paid">مدفوع 🔒 (فودافون كاش)</option>
+    </select>
+    <input class="input" id="coursePrice" type="text" placeholder="سعر الكورس بالجنيه (مثال: 150 ج.م)" style="display:none;">
+    <p style="font-size:13px;color:#aab4c4;background:#080f1d;padding:12px;border-radius:10px;border:1px dashed #2c3b54;">💡 بعد إنشاء الكورس، اضغط <b style="color:#d9ad55;">إدارة المحتوى</b> لإضافة كل فيديو كدرس مستقل داخل الكورس. يمكنك إضافة أي عدد من الدروس، وكل درس له رابط YouTube خاص به.</p>
+    <button class="btn btn-gold" type="submit">إنشاء الكورس ثم إضافة الدروس 📚</button>
+</form>
+
+<div id="courseContentManager" style="display:none;background:#080f1d;padding:18px;border-radius:14px;border:1px solid #d9ad55;margin:20px 0;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div>
+            <h3 style="margin:0;color:#d9ad55;">🎬 إدارة دروس الكورس</h3>
+            <p id="managerCourseTitle" style="margin:6px 0 0;color:#fff;"></p>
+        </div>
+        <button class="btn" type="button" onclick="closeCourseContentManager()">إغلاق ✕</button>
+    </div>
+    <form id="addLessonForm" style="margin-top:15px;">
+        <input type="hidden" id="managerCourseId">
+        <input class="input" id="lessonTitle" type="text" placeholder="عنوان الدرس (مثال: مقدمة HTML)" required>
+        <textarea class="input" id="lessonDescription" rows="3" placeholder="وصف مختصر للدرس (اختياري)"></textarea>
+        <input class="input" id="lessonYoutube" type="url" placeholder="رابط فيديو YouTube الخاص بهذا الدرس" required>
+        <button class="btn btn-gold" type="submit" style="width:100%;">➕ إضافة الفيديو للكورس</button>
+        <div id="lessonAdminMessage" class="message"></div>
+    </form>
+    <div style="margin-top:18px;">
+        <h4 style="color:#d9ad55;margin-bottom:10px;">الدروس الموجودة داخل الكورس</h4>
+        <div id="adminLessonsList"></div>
+    </div>
+</div>
+
+<hr style="border-color: #2c3b54; margin: 20px 0;">
+
+<!-- 4. قائمة الطلاب -->
+<h3 style="margin: 15px 0 10px; color: #d9ad55;">👨‍🎓 المسجلين بالمنصة</h3>
+<div style="max-height: 320px; overflow:auto;">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>الاسم</th>
+                <th>الإيميل</th>
+                <th>الهاتف</th>
+                <th>التقدم</th>
+                <th>تفاصيل</th>
+            </tr>
+        </thead>
+        <tbody id="studentsTableBody">
+            <tr><td colspan="5" style="text-align:center;">جاري تحميل البيانات...</td></tr>
+        </tbody>
+    </table>
+</div>
+
+
+<hr style="border-color: #2c3b54; margin: 20px 0;">
+
+<!-- 5. إصدار شهادة يدوي -->
+<h3 style="margin: 15px 0 10px; color: #d9ad55;">🎖️ إصدار شهادة يدوي</h3>
+<div class="card">
+    <p style="color:#aab4c4;font-size:13px;margin-bottom:12px;">شهادة تصدرها الأكاديمية مباشرة بدون امتحان. تُسجَّل في صفحة التحقق كـ «صادرة مباشرة من الأكاديمية». اسم المسار يُكتب بالإنجليزية لأنه يُطبع على الشهادة.</p>
+    <form id="manualCertForm">
+        <select class="input" id="manualCertStudent" required>
+            <option value="">جاري تحميل الطلاب...</option>
+        </select>
+        <input class="input" id="manualCertCourse" type="text" placeholder="Track name in English (e.g. Full Stack)" required>
+        <input class="input" id="manualCertNote" type="text" placeholder="ملاحظة اختيارية تظهر في سجل التحقق">
+        <label style="display:flex;gap:8px;align-items:center;color:#cfd6e4;font-size:13px;margin:6px 0 12px;">
+            <input type="checkbox" id="manualCertDistinguished"> شهادة تفوق
+        </label>
+        <button type="submit" class="btn btn-gold" style="width:100%;">إصدار الشهادة 🎖️</button>
+        <div id="manualCertMessage" class="message"></div>
+    </form>
+</div>
+
+<hr style="border-color: #2c3b54; margin: 20px 0;">
+
+<!-- 6. كل الشهادات -->
+<h3 style="margin: 15px 0 10px; color: #d9ad55;">📜 كل الشهادات الصادرة</h3>
+<div style="max-height: 320px; overflow:auto;">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>الكود</th>
+                <th>الطالب</th>
+                <th>المسار</th>
+                <th>المصدر</th>
+                <th>التقدير</th>
+                <th>التاريخ</th>
+                <th>الحالة</th>
+                <th>إجراءات</th>
+            </tr>
+        </thead>
+        <tbody id="certificatesTableBody">
+            <tr><td colspan="8" style="text-align:center;">جاري تحميل الشهادات...</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<hr style="border-color: #2c3b54; margin: 20px 0;">
+
+<!-- 7. إدارة الامتحانات -->
+<h3 style="margin: 15px 0 10px; color: #d9ad55;">📝 إدارة الامتحانات</h3>
+<div class="card">
+    <p style="color:#aab4c4;font-size:13px;margin-bottom:12px;">الامتحان يُربط بكورس، وله نسبة نجاح وسقف محاولات ونسبة تفوق. الطالب الناجح تصدر شهادته تلقائياً بترتيبه وتقديره. <b style="color:#d9ad55;">التصحيح يجري في المتصفح الآن</b>، أي أن مفتاح الإجابات موجود داخل مستند الامتحان؛ نقل التصحيح للسيرفر يغيّر دالة واحدة (submitAttempt) ولا يمس الواجهة.</p>
+    <form id="examAdminForm">
+        <input class="input" id="examAdminTitle" type="text" placeholder="اسم الامتحان (مثال: امتحان الأردوينو النهائي)" required>
+        <select class="input" id="examAdminCourse" required><option value="">جاري تحميل الكورسات...</option></select>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <input class="input" id="examAdminPass" type="number" min="1" max="100" value="60" placeholder="نسبة النجاح %">
+            <input class="input" id="examAdminDist" type="number" min="1" max="100" value="90" placeholder="نسبة التفوق %">
+            <input class="input" id="examAdminCap" type="number" min="1" max="10" value="3" placeholder="سقف المحاولات">
+            <input class="input" id="examAdminMinutes" type="number" min="0" max="180" value="0" placeholder="المدة بالدقائق (0 = بدون)">
+        </div>
+        <label style="display:flex;gap:8px;align-items:center;color:#cfd6e4;font-size:13px;margin:8px 0 12px;">
+            <input type="checkbox" id="examAdminPublished" checked> منشور للطلاب
+        </label>
+
+        <div style="background:#080f1d;border:1px dashed #2c3b54;border-radius:10px;padding:12px;margin-bottom:12px;">
+            <h4 style="color:#d9ad55;margin:0 0 8px;">إضافة سؤال</h4>
+            <input class="input" id="qText" type="text" placeholder="نص السؤال">
+            <input class="input qChoice" type="text" placeholder="الاختيار 1">
+            <input class="input qChoice" type="text" placeholder="الاختيار 2">
+            <input class="input qChoice" type="text" placeholder="الاختيار 3">
+            <input class="input qChoice" type="text" placeholder="الاختيار 4">
+            <select class="input" id="qCorrect">
+                <option value="0">الإجابة الصحيحة: الاختيار 1</option>
+                <option value="1">الإجابة الصحيحة: الاختيار 2</option>
+                <option value="2">الإجابة الصحيحة: الاختيار 3</option>
+                <option value="3">الإجابة الصحيحة: الاختيار 4</option>
+            </select>
+            <button class="btn" type="button" id="addQuestionBtn" style="width:100%;">➕ إضافة السؤال للامتحان</button>
+        </div>
+        <div id="examQuestionDraft"></div>
+        <button class="btn btn-gold" type="submit" style="width:100%;">حفظ الامتحان 💾</button>
+        <button class="btn" type="button" id="examAdminReset" style="width:100%;margin-top:8px;">امتحان جديد (تفريغ النموذج)</button>
+        <div id="examAdminMessage" class="message"></div>
+    </form>
+</div>
+<div style="max-height:240px;overflow:auto;margin-top:14px;">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>الامتحان</th>
+                <th>الكورس</th>
+                <th>الأسئلة</th>
+                <th>النجاح</th>
+                <th>سقف المحاولات</th>
+                <th>الحالة</th>
+                <th>إجراءات</th>
+            </tr>
+        </thead>
+        <tbody id="adminExamsTableBody">
+            <tr><td colspan="7" style="text-align:center;">جاري تحميل الامتحانات...</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<button class="btn" id="closeAdminPanel" style="margin-top: 20px; width: 100%;">إغلاق اللوحة</button>
+</div>
+</div>
+</section>
+<section id="adminLocked">
+<div class="container" style="padding:40px 0;">
+  <div class="card" style="max-width:520px;margin:0 auto;text-align:center;">
+    <h2 style="color:#d9ad55;margin-bottom:10px;">🔒 لوحة التحكم</h2>
+    <p style="color:#aab4c4;font-size:14px;margin-bottom:16px;">اكتب كلمة سر الأدمن للدخول إلى لوحة التحكم.</p>
+    <button class="btn btn-gold" type="button" onclick="document.getElementById('adminAuthModal').classList.add('active')">إدخال كلمة السر</button>
+  </div>
+</div>
+</section>
+</main>
+
+<footer>
+  <div class="container">
+    <p>جميع الحقوق محفوظة © 2026 — <b>CodeVerse Academy</b></p>
+    <p style="font-size: 13px; color: #d9ad55; margin-top: 5px;">تم التطوير وإدارة الأكاديمية بواسطة م. وائل محمد عبد الجواد 💻</p>
+    <p style="font-size: 13px; margin-top: 6px;"><a href="/verify.html" style="color:#aab4c4;text-decoration:underline;">التحقق من شهادة</a></p>
+  </div>
+</footer>
+<script src="/assets/config.js"></script>
+<script src="/assets/modals.js"></script>
+<script src="/assets/chrome.js"></script>
+<script type="module" src="/assets/app.js"></script>
+</body>
+</html>
