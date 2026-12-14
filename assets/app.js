@@ -358,6 +358,26 @@ function renderAnnouncement(data){
     meta.textContent=end ? `📌 الرسالة مثبتة حتى ${end.toLocaleString("ar-EG")}` : "📌 رسالة مثبتة من إدارة المنصة";
     banner.classList.add("active");
 
+    /* على الموبايل الرسالة الطويلة بتتقص لـ3 سطور وزرار «اقرأ المزيد» بيفتحها،
+       عشان البانر مياكلش أول شاشة. */
+    const toggleBtn=document.getElementById("announcementToggle");
+    if(toggleBtn){
+        const isMobile=window.matchMedia("(max-width:600px)").matches;
+        const isLong=String(text.textContent||"").trim().length>110;
+        text.classList.remove("collapsed");
+        toggleBtn.hidden=!(isMobile && isLong);
+        if(isMobile && isLong){
+            text.classList.add("collapsed");
+            toggleBtn.textContent="اقرأ المزيد ▾";
+            toggleBtn.onclick=()=>{
+                const collapsed=text.classList.toggle("collapsed");
+                toggleBtn.textContent=collapsed ? "اقرأ المزيد ▾" : "أقل ▴";
+            };
+        }else{
+            toggleBtn.onclick=null;
+        }
+    }
+
     if(closeBtn){
         closeBtn.onclick=()=>{
             try{ if(dismissKey) localStorage.setItem(dismissKey,"1"); }catch(e){}
@@ -447,7 +467,8 @@ if(clearAnnouncementBtn) clearAnnouncementBtn.onclick=async()=>{
     }catch(err){alert("حدث خطأ: "+err.message);}
 };
 
-loadAnnouncement();
+/* الرسالة المثبتة بتظهر في الصفحة الرئيسية بس، فمفيش داعي نقراها في باقي الصفحات */
+if(document.getElementById("announcementBanner")) loadAnnouncement();
 
 /* ================= LIVE PLATFORM STUDENTS COUNTER ================= */
 const PLATFORM_INITIAL_STUDENTS = 2115;
@@ -602,6 +623,7 @@ onAuthStateChanged(auth, async (user) => {
             if(uDoc.exists()) {
                 currentUserSubscriptions = uDoc.data().subscriptions || [];
             }
+            if(await isAdminUser(user)) showAdminShortcut();
         } catch(e) { console.error(e); }
     } else {
         loginButton.textContent = "تسجيل الدخول";
@@ -978,34 +1000,144 @@ document.getElementById("downloadCertPdfBtn").onclick = () => runCertificateExpo
     }
 );
 
-/* ADMIN ACCESS & SETTINGS */
-if(adminModalBtn) adminModalBtn.onclick = (e) => {
-    e.preventDefault();
-    if(sidebar.classList.contains("active")) toggleSidebar();
-    adminAuthModal.classList.add("active");
-};
+/* ================= ADMIN ACCESS (Firebase Auth) =================
+   لوحة التحكم بقت محمية بحساب أدمن حقيقي على Firebase Auth (إيميل + باسورد).
+   مفيش أي باسورد مكتوب في الكود، ومفيش جلسة مفتوحة من غير حساب أدمن.
+   صلاحية الأدمن بتتأكد بطريقتين:
+     1) الإيميل موجود في assets/config.js داخل adminEmails، أو
+     2) فيه مستند في Firestore في مجموعة admins باسم uid الحساب. */
+const ADMIN_EMAILS = (window.CV_CONFIG && Array.isArray(window.CV_CONFIG.adminEmails))
+    ? window.CV_CONFIG.adminEmails.map(e => String(e).trim().toLowerCase()).filter(Boolean)
+    : [];
 
-adminAuthForm.onsubmit = (e) => {
-    e.preventDefault();
-    if(adminPassInput.value === "wael1234"){
-        adminAuthModal.classList.remove("active");
-        adminAuthMessage.textContent = "";
-        adminPassInput.value = "";
-        try{ sessionStorage.setItem("cv_admin_ok","1"); }catch(err){}
-        if(document.getElementById("adminPanel")){
-            unlockAdminPage();
-        }else{
-            location.href = "/admin.html";
-        }
-    } else {
-        adminAuthMessage.textContent = "كلمة السر غير صحيحة!";
+let adminVerified = false;
+let adminGateStarted = false;
+
+async function isAdminUser(user){
+    if(!user) return false;
+    const email = String(user.email || "").trim().toLowerCase();
+    if(email && ADMIN_EMAILS.indexOf(email) !== -1) return true;
+    try{
+        const snap = await getDoc(doc(db, "admins", user.uid));
+        if(snap.exists() && snap.data() && snap.data().active !== false) return true;
+    }catch(err){ /* القواعد بتمنع القراءة لأي حد مش أدمن — يعني الحساب مش أدمن */ }
+    return false;
+}
+
+function setAdminMessage(text){
+    if(adminAuthMessage) adminAuthMessage.textContent = text || "";
+}
+
+/* زرار اللوحة مش موجود في الصفحات خالص. بيظهر بس للأدمن اللي داخل بحسابه. */
+function showAdminShortcut(){
+    if(document.getElementById("adminModalBtn")) return;
+    const loginEl = document.getElementById("loginButton");
+    const box = loginEl ? loginEl.parentElement : null;
+    if(!box) return;
+    const link = document.createElement("a");
+    link.id = "adminModalBtn";
+    link.className = "btn btn-gold";
+    link.href = "/admin.html";
+    link.style.textAlign = "center";
+    link.innerHTML = '\u2699\uFE0F لوحة التحكم <span id="adminPendingBadge" style="display:none; background:red; color:#fff; border-radius:50%; padding:2px 6px; font-size:11px;">!</span>';
+    box.appendChild(link);
+}
+
+async function openAdminPanelAfterLogin(){
+    adminVerified = true;
+    if(document.getElementById("adminPanel")){
+        unlockAdminPage();
+        showAdminShortcut();
+        listenToPaymentNotifications();
+    }else{
+        location.href = "/admin.html";
     }
-};
+}
 
-if(closeAdminPanel) closeAdminPanel.onclick = () => {
-    try{ sessionStorage.removeItem("cv_admin_ok"); }catch(err){}
+if(adminAuthForm){
+    adminAuthForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const emailEl = document.getElementById("adminEmailInput");
+        const passEl = document.getElementById("adminPassInput");
+        const email = emailEl ? emailEl.value.trim() : "";
+        const password = passEl ? passEl.value : "";
+        const submitBtn = adminAuthForm.querySelector('button[type="submit"]');
+        if(!email || !password){ setAdminMessage("اكتب إيميل الأدمن والباسورد."); return; }
+        if(submitBtn){ submitBtn.disabled = true; submitBtn.textContent = "جاري التحقق..."; }
+        setAdminMessage("جاري التحقق من الحساب...");
+        try{
+            const cred = await signInWithEmailAndPassword(auth, email, password);
+            const ok = await isAdminUser(cred.user);
+            if(!ok){
+                await signOut(auth);
+                setAdminMessage("الحساب ده مش حساب أدمن على المنصة.");
+                return;
+            }
+            setAdminMessage("");
+            if(passEl) passEl.value = "";
+            adminAuthModal.classList.remove("active");
+            await openAdminPanelAfterLogin();
+        }catch(err){
+            const code = String((err && err.code) || "");
+            if(code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found" || code === "auth/invalid-email"){
+                setAdminMessage("الإيميل أو الباسورد غلط.");
+            }else if(code === "auth/too-many-requests"){
+                setAdminMessage("محاولات كتير. استنى شوية وجرب تاني.");
+            }else if(code === "auth/network-request-failed"){
+                setAdminMessage("مشكلة في الاتصال. راجع النت وجرب تاني.");
+            }else{
+                setAdminMessage("تعذر الدخول: " + ((err && err.message) || "خطأ غير معروف"));
+            }
+        }finally{
+            if(submitBtn){ submitBtn.disabled = false; submitBtn.textContent = "تحقق ودخول"; }
+        }
+    };
+}
+
+/* لينك سريع للوحة من غير ما يبان في القائمة: /#admin */
+if(!document.getElementById("adminPanel") && location.hash === "#admin" && adminAuthModal){
+    adminAuthModal.classList.add("active");
+}
+
+if(closeAdminPanel) closeAdminPanel.onclick = async () => {
+    adminVerified = false;
+    try{ await signOut(auth); }catch(err){}
     location.href = "/index.html";
 };
+
+/* صفحة اللوحة نفسها: متفتحش غير بحساب أدمن مسجل دخول */
+if(document.getElementById("adminPanel")){
+    const lockedSection = document.getElementById("adminLocked");
+    const panelSection = document.getElementById("adminPanel");
+    const setLocked = (locked, hint) => {
+        if(panelSection) panelSection.style.display = locked ? "none" : "block";
+        if(lockedSection) lockedSection.style.display = locked ? "block" : "none";
+        const hintEl = document.getElementById("adminLockedHint");
+        if(hintEl && hint) hintEl.textContent = hint;
+        if(locked && adminAuthModal && !adminGateStarted){
+            adminAuthModal.classList.add("active");
+        }
+        adminGateStarted = true;
+    };
+    setLocked(true);
+    onAuthStateChanged(auth, async (user) => {
+        if(!user){
+            adminVerified = false;
+            setLocked(true);
+            return;
+        }
+        const ok = await isAdminUser(user);
+        if(ok){
+            adminVerified = true;
+            setLocked(false);
+            showAdminShortcut();
+            listenToPaymentNotifications();
+        }else{
+            adminVerified = false;
+            setLocked(true, "أنت مسجل دخول بحساب طالب. اقفل الجلسة وسجّل الدخول بحساب الأدمن.");
+        }
+    });
+}
 
 /* لوحة التحكم صفحة مستقلة: تفتح بعد كلمة السر، وتفضل مفتوحة في نفس الجلسة */
 function unlockAdminPage(){
@@ -1087,10 +1219,8 @@ function listenToPaymentNotifications() {
     const q = query(collection(db, "payment_requests"), where("status", "==", "pending"));
     onSnapshot(q, (snapshot) => {
         const badge = document.getElementById("adminPendingBadge");
-        if (snapshot.docs.length > 0) {
-            badge.style.display = "inline-block";
-        } else {
-            badge.style.display = "none";
+        if (badge) {
+            badge.style.display = snapshot.docs.length > 0 ? "inline-block" : "none";
         }
 
         if (!initialPaymentLoad) {
@@ -1106,9 +1236,11 @@ function listenToPaymentNotifications() {
             });
         }
         initialPaymentLoad = false;
+    }, (error) => {
+        console.warn("تعذر متابعة طلبات الدفع", error);
     });
 }
-listenToPaymentNotifications();
+/* بيبدأ بعد تسجيل دخول الأدمن بس — مش لكل زائر */
 
 /* COURSES SYSTEM - COURSE -> MULTIPLE LESSONS */
 function youtubeEmbedUrl(url){
@@ -1268,6 +1400,8 @@ async function appendCourseCard(container,course){
     };
 
     const languageKey=String(course.lang || course.language || "").trim();
+    // غلاف بديل واضح لأي كورس من غير صورة: اسم اللغة، أو أول كلمتين من اسم الكورس.
+    const coverLabel = languageKey || String(courseTitle).trim().split(/\s+/).slice(0,2).join(" ") || "كورس";
     const languageLogo=languageLogos[languageKey] || "";
     const isElzeroCourse=course.source==="elzero";
     const isBuiltInCourse=fullStackRoadmap.some(item=>item.id===courseId);
@@ -1292,7 +1426,7 @@ async function appendCourseCard(container,course){
                     onerror="this.onerror=null;var d=document.createElement('div');d.className='course-logo-fallback';d.textContent='\ud83d\uddbc';this.parentElement.replaceChildren(d)"
                 >
            </div>`
-        : ((isBuiltInCourse || isElzeroCourse) && languageLogo
+        : (languageLogo
             ? `<div class="course-logo-wrap built-in-language-cover">
                     <img
                         src="${languageLogo}"
@@ -1303,7 +1437,7 @@ async function appendCourseCard(container,course){
                     >
                </div>`
             : `<div class="course-logo-wrap">
-                    <div class="course-logo-fallback">🖼️</div>
+                    <div class="course-logo-fallback">${escapeHTML(coverLabel)}</div>
                </div>`);
 
     card.innerHTML=`
@@ -2292,7 +2426,25 @@ async function loadMyCertificates(){
     if(!box) return;
     const user = auth.currentUser;
     if(!user){
-        box.innerHTML = '<div class="card" style="text-align:center;color:#aab4c4;">سجّل دخولك لعرض شهاداتك.</div>';
+        box.innerHTML = `
+            <div class="card" style="text-align:center;padding:30px 20px;">
+                <div style="font-size:42px;line-height:1;margin-bottom:12px;">🎖️</div>
+                <h3 style="color:#d9ad55;margin:0 0 10px;">شهاداتك هتظهر هنا</h3>
+                <p style="color:#aab4c4;font-size:14px;line-height:1.95;margin:0 auto 18px;max-width:560px;">
+                    سجّل دخولك وهتلاقي في الصفحة دي كل شهادة صادرة لك من الأكاديمية: شهادة إتمام أو شهادة تفوق،
+                    ومعاها كود تحقق خاص بيها. تقدر تحمّلها صورة بجودة عالية (PNG) أو PDF، أو تطبعها في أي وقت،
+                    وأي حد يقدر يتأكد منها من صفحة «التحقق من شهادة».
+                    لو لسه معندكش شهادة، اجتز امتحان مسارك أو سلّم مشروعك وهتطلع لك تلقائيًا.
+                </p>
+                <button class="btn btn-gold" type="button" id="certsGuestLoginBtn" style="min-width:230px;">سجّل دخول لعرض شهاداتك 🔐</button>
+            </div>`;
+        const guestLoginBtn = document.getElementById("certsGuestLoginBtn");
+        if(guestLoginBtn){
+            guestLoginBtn.onclick = () => {
+                if(loginMessage) loginMessage.textContent = "";
+                loginModal.classList.add("active");
+            };
+        }
         return;
     }
     box.innerHTML = '<div class="card" style="text-align:center;color:#aab4c4;">جاري تحميل شهاداتك...</div>';
@@ -2532,6 +2684,7 @@ function examCardEl(exam){
         <h3 style="color:#d9ad55;margin-bottom:6px;">${escapeHTML(exam.title || "امتحان")}</h3>
         <p style="color:#aab4c4;font-size:13px;margin:0 0 8px;">${escapeHTML(exam.courseTitle || "")}</p>
         <p style="color:#cfd6e4;font-size:13px;margin:0 0 4px;">عدد الأسئلة: ${qCount} · النجاح ${escapeHTML(String(exam.passPercent || 60))}% · التفوق ${escapeHTML(String(exam.distinguishPercent || 90))}%</p>
+        <p style="color:#aab4c4;font-size:12px;margin:0 0 4px;">${Number(exam.minutes) > 0 ? "مدة الامتحان: " + escapeHTML(String(exam.minutes)) + " دقيقة · " : ""}سقف المحاولات: ${escapeHTML(String(cap))}</p>
         <p style="color:#aab4c4;font-size:12px;margin:0 0 12px;" data-exam-uses="${escapeHTML(exam.id)}">سقف المحاولات: ${escapeHTML(String(cap))}</p>
         <button class="btn btn-gold" type="button" style="width:100%;" data-exam-start="${escapeHTML(exam.id)}">ابدأ الامتحان ▶️</button>`;
     return el;
