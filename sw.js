@@ -1,6 +1,6 @@
 /* CodeVerse Academy service worker: offline shell + background push.
    Bump CACHE_VERSION when you change the shell files. */
-const CACHE_VERSION = "cv-v2";
+const CACHE_VERSION = "cv-v3";
 const SHELL = [
   "/index.html",
   "/assets/styles.css",
