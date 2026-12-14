@@ -1,6 +1,6 @@
 /* CodeVerse Academy service worker: offline shell + background push.
    Bump CACHE_VERSION when you change the shell files. */
-const CACHE_VERSION = "cv-v3";
+const CACHE_VERSION = "cv-v4";
 const SHELL = [
   "/index.html",
   "/assets/styles.css",
@@ -9,7 +9,9 @@ const SHELL = [
   "/assets/modals.js",
   "/manifest.webmanifest",
   "/icons/icon-192.png",
-  "/icons/icon-512.png"
+  "/icons/icon-512.png",
+  "/icons/icon-maskable-512.png",
+  "/icons/apple-touch-icon-180.png"
 ];
 
 self.addEventListener("install", (event) => {
