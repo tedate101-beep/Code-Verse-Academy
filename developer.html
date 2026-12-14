@@ -16,13 +16,12 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/assets/styles.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body data-page="developer">
 <header>
 <nav class="navbar">
 <a href="/index.html" class="logo">
-<img src="/logo.png" alt="Logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/1005/1005141.png'">
+<img src="/assets/img/logo.webp" alt="Logo" width="38" height="38" decoding="async" onerror="this.src='/icons/icon-192.png'">
 <span>CodeVerse <span class="gold">Academy</span></span>
 </a>
 
@@ -64,14 +63,10 @@
         <button id="loginButton" class="btn">تسجيل الدخول</button>
         <button id="installAppBtn" class="btn" style="display:none;">📲 تثبيت التطبيق</button>
         <button id="enableNotifBtn" class="btn" style="display:none;">🔔 تشغيل الإشعارات</button>
-        <button id="adminModalBtn" class="btn btn-gold">⚙️ لوحة التحكم <span id="adminPendingBadge" style="display:none; background:red; color:#fff; border-radius:50%; padding:2px 6px; font-size:11px;">!</span></button>
     </div>
 </aside>
 
 <main>
-<div id="announcementBanner" class="announcement-banner" role="status" aria-live="polite">
-  <button id="announcementCloseBtn" class="announcement-close" type="button" aria-label="إغلاق الرسالة" title="إغلاق">✕</button>
-  <div class="announcement-title">📢 إعلان من إدارة CodeVerse Academy</div>
   <div id="announcementText" class="announcement-text"></div>
   <div id="announcementMeta" class="announcement-meta"></div>
 </div>
@@ -86,10 +81,10 @@
         <h3 style="color: #fff; margin-bottom: 10px; font-size: 16px;">📞 للتواصل المباشر والاستفسارات:</h3>
         <div class="dev-contacts social-icon-contacts">
             <a href="https://wa.me/201069343051" target="_blank" rel="noopener noreferrer" class="dev-btn social-btn whatsapp-btn" aria-label="واتساب 1" title="التواصل عبر واتساب">
-                <span class="social-icon whatsapp-icon" aria-hidden="true"><img src="https://cdn.simpleicons.org/whatsapp/FFFFFF" alt="" loading="lazy" decoding="async"></span><span>واتساب 1</span>
+                <span class="social-icon whatsapp-icon" aria-hidden="true"><img src="/assets/img/whatsapp.svg" alt="" width="18" height="18" loading="lazy" decoding="async"></span><span>واتساب 1</span>
             </a>
             <a href="https://wa.me/201515855823" target="_blank" rel="noopener noreferrer" class="dev-btn social-btn whatsapp-btn" aria-label="واتساب 2" title="التواصل عبر واتساب">
-                <span class="social-icon whatsapp-icon" aria-hidden="true"><img src="https://cdn.simpleicons.org/whatsapp/FFFFFF" alt="" loading="lazy" decoding="async"></span><span>واتساب 2</span>
+                <span class="social-icon whatsapp-icon" aria-hidden="true"><img src="/assets/img/whatsapp.svg" alt="" width="18" height="18" loading="lazy" decoding="async"></span><span>واتساب 2</span>
             </a>
             <a href="https://t.me/201069343051" target="_blank" rel="noopener noreferrer" class="dev-btn social-btn telegram-btn" aria-label="تليجرام" title="التواصل عبر تليجرام">
                 <span class="social-icon telegram-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.8 3.3 18.6 20c-.2 1.2-.9 1.5-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6 13.6 1 12c-1.1-.3-1.1-1 .2-1.5L20.7 3c.9-.3 1.6.2 1.1.3Z"/></svg></span><span>تليجرام</span>
