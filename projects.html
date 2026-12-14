@@ -16,13 +16,12 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/assets/styles.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body data-page="projects">
 <header>
 <nav class="navbar">
 <a href="/index.html" class="logo">
-<img src="/logo.png" alt="Logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/1005/1005141.png'">
+<img src="/assets/img/logo.webp" alt="Logo" width="38" height="38" decoding="async" onerror="this.src='/icons/icon-192.png'">
 <span>CodeVerse <span class="gold">Academy</span></span>
 </a>
 
@@ -64,14 +63,10 @@
         <button id="loginButton" class="btn">تسجيل الدخول</button>
         <button id="installAppBtn" class="btn" style="display:none;">📲 تثبيت التطبيق</button>
         <button id="enableNotifBtn" class="btn" style="display:none;">🔔 تشغيل الإشعارات</button>
-        <button id="adminModalBtn" class="btn btn-gold">⚙️ لوحة التحكم <span id="adminPendingBadge" style="display:none; background:red; color:#fff; border-radius:50%; padding:2px 6px; font-size:11px;">!</span></button>
     </div>
 </aside>
 
 <main>
-<div id="announcementBanner" class="announcement-banner" role="status" aria-live="polite">
-  <button id="announcementCloseBtn" class="announcement-close" type="button" aria-label="إغلاق الرسالة" title="إغلاق">✕</button>
-  <div class="announcement-title">📢 إعلان من إدارة CodeVerse Academy</div>
   <div id="announcementText" class="announcement-text"></div>
   <div id="announcementMeta" class="announcement-meta"></div>
 </div>
