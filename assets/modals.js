@@ -85,12 +85,14 @@
 </div>
 </div>
 
-<!-- ================= ADMIN PASSWORD MODAL ================= -->
+<!-- ================= ADMIN SIGN-IN MODAL (Firebase Auth) ================= -->
 <div id="adminAuthModal" class="modal">
 <div class="modal-box">
 <h2>دخول لوحة التحكم</h2>
+<p style="color:#aab4c4;font-size:13px;line-height:1.8;margin:0 0 14px;">الدخول بحساب الأدمن على المنصة: الإيميل والباسورد بتوع حسابك في Firebase Auth.</p>
 <form id="adminAuthForm">
-<input class="input" id="adminPassInput" type="password" placeholder="أدخل كلمة سر الأدمن" required>
+<input class="input" id="adminEmailInput" type="email" placeholder="إيميل الأدمن" autocomplete="username" required>
+<input class="input" id="adminPassInput" type="password" placeholder="باسورد الأدمن" autocomplete="current-password" required>
 <button class="btn btn-gold" type="submit" style="width: 100%;">تحقق ودخول</button>
 <div id="adminAuthMessage" class="message"></div>
 </form>
