@@ -1,0 +1,92 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // ===== الأدمن: مستند واحد لكل حساب أدمن، اسمه نفس uid الحساب =====
+    match /admins/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;   // بيتضاف من Firebase Console بس
+    }
+
+    // ===== الطلاب =====
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid);
+      allow update: if isOwner(uid) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ===== الكورسات والدروس: قراءة للجميع، كتابة للأدمن =====
+    match /courses/{courseId} {
+      allow read: if true;
+      allow write: if isAdmin();
+      match /lessons/{lessonId} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+    }
+
+    // ===== الامتحانات =====
+    match /exams/{examId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ===== محاولات الامتحانات =====
+    // الطالب بيقرا محاولات الامتحان عشان الكود بيحسب ترتيبه، والكتابة لصاحب المحاولة بس.
+    match /attempts/{attemptId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    // ===== تقدم الطالب في الكورسات =====
+    match /progress/{docId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if signedIn() && (isAdmin() || request.resource.data.uid == request.auth.uid);
+      allow update: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
+    // ===== الشهادات: التحقق منها متاح للجميع، الإصدار والإلغاء للأدمن =====
+    match /certificates/{certId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ===== تسليم المشاريع =====
+    match /projects/{projectId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.userId == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    // ===== طلبات الدفع (فودافون كاش) =====
+    match /payment_requests/{reqId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.userId == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    // ===== إعدادات المنصة (الإعلان، الروابط، عدّاد الطلاب) =====
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+      // عدّاد الطلاب: الطالب الجديد بيزوّده واحد مرة واحدة وقت التسجيل
+      allow update: if signedIn()
+        && docId == 'platformStats'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['studentsCount', 'updatedAt'])
+        && request.resource.data.studentsCount == resource.data.studentsCount + 1;
+      allow create: if signedIn()
+        && docId == 'platformStats'
+        && request.resource.data.keys().hasOnly(['studentsCount', 'updatedAt'])
+        && request.resource.data.studentsCount >= 2000;
+    }
+  }
+}
